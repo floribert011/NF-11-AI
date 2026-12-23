@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NF 11 - AI Assistant</title>
+    <style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-image: url('/static/nf11-background.webp');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+    margin: 0;
+    padding: 30px;
+    color: white;
+}
+
+.container {
+    max-width: 700px;
+    margin: auto;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(8px);
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 15px;
+}
+
+h1 {
+    text-align: center;
+    color: #ffb000;
+}
+
+#chat {
+    height: 400px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid #777;
+    padding: 12px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+}
+
+.message {
+    margin: 12px 0;
+    white-space: pre-wrap;
+}
+
+input {
+    width: 75%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+}
+
+button {
+    padding: 12px;
+    cursor: pointer;
+    background: #ff8c00;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+            </style>
+</head>
+<body>
+<div class="container">
+    <h1>NF 11</h1>
+    <div id="chat">
+        <p>AI: Hello! How can I help you today?</p>
+    </div>
+
+    <form id="chatForm">
+        <input id="message" type="text" placeholder="Ask me anything..." required>
+        <button id="sendButton" type="submit">Send</button>
+    </form>
+</div>
+
+<script>
+const form = document.getElementById("chatForm");
+const input = document.getElementById("message");
+const chat = document.getElementById("chat");
+const sendButton = document.getElementById("sendButton");
+
+function addMessage(sender, message) {
+    const p = document.createElement("p");
+    p.className = "message";
+    p.textContent = sender + ": " + message;
+    chat.appendChild(p);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const message = input.value.trim();
+    if (!message) return;
+
+    addMessage("You", message);
+    input.value = "";
+    sendButton.disabled = true;
+    sendButton.textContent = "Thinking...";
+
+    try {
+        const response = await fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: message })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.reply || "Something went wrong.");
+        }
+
+        addMessage("AI", data.reply);
+
+    } catch (error) {
+        addMessage("Error", error.message);
+    }
+
+    sendButton.disabled = false;
+    sendButton.textContent = "Send";
+    input.focus();
+});
+</script>
+</body>
+</html>
